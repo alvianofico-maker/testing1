@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Game Puzzle Pink Lucu</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: 'Comic Sans MS', sans-serif;
+            background: linear-gradient(#ffd1e8, #ff9acb);
+            padding: 40px;
+            overflow: hidden;
+        }
+
+        h2 {
+            animation: fade 2s infinite alternate;
+            color: #ff5fa2;
+        }
+
+        @keyframes fade {
+            from { opacity: 0.6; }
+            to { opacity: 1; }
+        }
+
+        .heart {
+            position: fixed;
+            top: -10px;
+            color: #ff2d75;
+            animation: fall 3s linear infinite;
+            font-size: 20px;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            display: none;
+            animation: muncul 0.7s ease;
+        }
+
+        @keyframes muncul {
+            from { transform: scale(0.6); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .btn {
+            padding: 12px 25px;
+            margin: 10px;
+            background: #ff5fa2;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 17px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #ff2d75;
+            transform: scale(1.05);
+        }
+
+        #result-text, #long-text {
+            font-size: 22px;
+            color: #ff2d75;
+            margin: 20px;
+        }
+
+        #puzzle-buttons button {
+            width: 60px;
+            height: 60px;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Game Puzzle Angka 💖</h2>
+
+<!-- Tombol PLAY untuk musik -->
+<button class="btn" onclick="playMusic()">▶️ PLAY MUSIC</button>
+<audio id="bgm" src="semua_aku_dirayakan.mp3" loop></audio>
+
+<div id="puzzle-container" class="container">
+    <h3>Urutkan angka dari 1 sampai 5</h3>
+    <div id="puzzle-buttons"></div>
+</div>
+
+<div id="result" class="container">
+    <h1 id="result-text"></h1>
+    <button class="btn" onclick="kembali()">Kembali ke puzzle</button>
+</div>
+
+<div id="question-container" class="container">
+    <h3 id="question-box">Kamu mau ga balikan sama coco? 🩷</h3>
+    <button class="btn" onclick="answer(1)">1. Iya mau banget</button><br>
+    <button class="btn" onclick="answer(2)">2. Nanti dulu ya aku pikir dulu</button><br>
+    <button class="btn" onclick="answer(3)">3. Aku mau sendiri dulu</button>
+</div>
+
+<div id="extra-container" class="container">
+    <p id="long-text"></p>
+</div>
+
+<script>
+    // Musik
+    const bgm = document.getElementById("bgm");
+    function playMusic() {
+        bgm.play();
+    }
+
+    // Animasi hati
+    function makeHearts() {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.innerText = "💗";
+        heart.style.left = Math.random() * window.innerWidth + "px";
+        heart.style.animationDuration = (Math.random() * 2 + 3) + "s";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 4000);
+    }
+    setInterval(makeHearts, 300);
+
+    // Puzzle game
+    const puzzleContainer = document.getElementById("puzzle-container");
+    const puzzleButtons = document.getElementById("puzzle-buttons");
+    let sequence = [];
+    let userSequence = [];
+
+    function startPuzzle() {
+        sequence = shuffle([1,2,3,4,5]);
+        userSequence = [];
+        puzzleButtons.innerHTML = "";
+        sequence.forEach(num => {
+            const btn = document.createElement("button");
+            btn.innerText = num;
+            btn.onclick = () => checkNumber(num);
+            puzzleButtons.appendChild(btn);
+        });
+        puzzleContainer.style.display = "block";
+    }
+
+    function shuffle(arr) {
+        return arr.sort(() => Math.random() - 0.5);
+    }
+
+    function checkNumber(num) {
+        userSequence.push(num);
+        if(userSequence.length === sequence.length) {
+            let correct = true;
+            for(let i=0;i<sequence.length;i++){
+                if(userSequence[i] !== i+1) correct = false;
+            }
+            puzzleContainer.style.display = "none";
+            if(correct){
+                showResult("Yeay kamu menang! 🎉");
+            } else {
+                document.getElementById("question-container").style.display = "block";
+            }
+        }
+    }
+
+    function showResult(text) {
+        document.getElementById("result-text").innerText = text;
+        document.getElementById("result").style.display = "block";
+    }
+
+    function kembali() {
+        document.getElementById("result").style.display = "none";
+        startPuzzle();
+    }
+
+    // Jawaban pertanyaan
+    function answer(choice) {
+        document.getElementById("question-container").style.display = "none";
+        if(choice === 1){
+            // Jawaban nomor 1 muncul + tombol lanjut
+            showResult("Yeeyyyyy peluk sini sayanggg 💞🤗");
+            const btnLanjut = document.createElement("button");
+            btnLanjut.innerText = "LANJUT";
+            btnLanjut.className = "btn";
+            btnLanjut.onclick = () => showExtraText();
+            document.getElementById("result").appendChild(btnLanjut);
+        } else if(choice === 2){
+            showResult("Okeeyy semogaa di terimaaa 😇");
+        } else {
+            showResult("Okeey gapapa, aku tunggu kamu 💗");
+        }
+    }
+
+    function showExtraText() {
+        document.getElementById("result").style.display = "none";
+        const longText = `Makaasiii yaaa sayang udah mau nerima aku lagiii, akuu kali inii mauu bener” jagaa kamuu akuu bener” 
+        gamaauu kecewain kamu lagiii aku usahaaiin yaang terbaik kali inii, tapii maaff yaaa kalau semisal nanti aku masii ada kesalahaan, 
+        tapi aku selaluu usahain yanggg terbaik ko buat kamu 🤍`;
+        document.getElementById("long-text").innerText = longText;
+        document.getElementById("extra-container").style.display = "block";
+    }
+
+    window.onload = () => {
+        startPuzzle();
+    };
+</script>
+
+</body>
+</html>
